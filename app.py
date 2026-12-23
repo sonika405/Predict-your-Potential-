@@ -8,8 +8,12 @@ from sklearn.linear_model import LinearRegression
 
 st.set_page_config(page_title="Predict Your Potential", page_icon="✨")
 
-ABOUT = ("Predict Your Potential uses your last percentage, attendance "
-         "and study hours to estimate your performance and help you improve.")
+ABOUT = ("**Predict Your Potential** is designed to help students understand "
+         "their academic performance and explore their future potential. "
+         "By analysing factors like study hours, attendance and previous marks, "
+         "this project predicts possible performance outcomes and provides "
+         "meaningful insights to help students make better academic decisions. "
+         "Our purpose is to turn student data into a smarter path towards success!")
 
 # Design only (HTML and CSS)
 background = "#c5e1e8"
@@ -37,6 +41,7 @@ h3 {font-family:'Pixelify Sans',monospace !important; color:#0b2c40 !important;
 .stApp button {background:#0b2c40; border:2px solid white; border-radius:30px;
  box-shadow:4px 4px 0 #4b5fb0;}
 .stApp button p {color:white; font-family:'Pixelify Sans',monospace;}
+[data-testid="stAlertContainer"] p {font-size:1.2rem;}
 </style>
 """, unsafe_allow_html=True)
 
