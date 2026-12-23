@@ -13,8 +13,8 @@ ABOUT = ("Predict Your Potential uses your last percentage, attendance "
 
 # Design only (HTML and CSS)
 background = "#c5e1e8"
-if os.path.exists("background.png"):
-    with open("background.png", "rb") as file:
+if os.path.exists("Pastel Geometry Blueprint Dreamscape.png"):
+    with open("Pastel Geometry Blueprint Dreamscape.png", "rb") as file:
         code = base64.b64encode(file.read()).decode()
     background = "url('data:image/png;base64," + code + "') center / cover fixed"
 
