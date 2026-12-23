@@ -6,102 +6,139 @@ from sklearn.linear_model import LinearRegression
 
 st.set_page_config(page_title="Predict Your Potential", page_icon="✨")
 
-# Change this to your own description
 ABOUT = ("Predict Your Potential uses your last percentage, attendance "
          "and study hours to estimate your performance and help you improve.")
 
+# Design only (HTML and CSS)
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Pixelify+Sans&family=Gloock&display=swap');
 .stApp {background: radial-gradient(circle at 15% 45%,#b9c2ee 0,transparent 40%),
- radial-gradient(circle at 80% 60%,#d9efd9 0,transparent 40%), #c5e1e8;}
-.stApp, .stApp p, .stApp label {font-family:'Gloock',serif; color:#14435c;}
-.title {font-family:'Berkshire Swash',cursive; font-size:2.7rem; text-align:center;
- color:#14435c; text-shadow:2px 2px 0 #fff; line-height:1.2; margin:10px 0;}
-.spark {text-align:center; color:#14435c; font-size:1.3rem; letter-spacing:8px;}
-.box {background:rgba(255,255,255,.65); border:2px solid #14435c; border-radius:18px;
- box-shadow:6px 6px 0 #14435c; padding:22px; margin:16px 0; text-align:center;}
-.pixel {font-family:'Pixelify Sans',monospace; font-size:2.6rem;}
-div[data-testid="stButton"], div[data-testid="stFormSubmitButton"] {text-align:center;}
-.stApp button {background:#14435c; border-radius:30px; border:2px solid #fff;}
-.stApp button p {color:#fff; font-family:'Pixelify Sans',monospace;}
+ radial-gradient(circle at 80% 60%,#d9efd9 0,transparent 40%), #c5e1e8; color:#14435c;}
+.stApp p, .stApp li, .stApp label {font-family:'Gloock',serif; color:#14435c;}
+h1 {font-family:'Berkshire Swash',cursive !important; text-align:center; color:#14435c !important;}
+h3 {font-family:'Pixelify Sans',monospace !important; color:#14435c !important;}
+.stApp button {background:#14435c; border:2px solid white; border-radius:30px;}
+.stApp button p {color:white; font-family:'Pixelify Sans',monospace;}
 </style>
 """, unsafe_allow_html=True)
 
-data = pd.read_csv("data.csv")
-data["level"] = data["final"].apply(
-    lambda m: "Low" if m < 50 else "Average" if m < 75 else "Good")
-features = ["hours", "attendance", "previous"]
-tree = DecisionTreeClassifier(max_depth=3, random_state=42).fit(data[features], data["level"])
-line = LinearRegression().fit(data[features], data["final"])
 
-s = st.session_state
-s.setdefault("page", "welcome")
+def get_level(marks):
+    if marks < 50:
+        return "Low"
+    elif marks < 75:
+        return "Average"
+    else:
+        return "Good"
+
+
+data = pd.read_csv("data.csv")
+data["level"] = data["final"].apply(get_level)
+features = ["hours", "attendance", "previous"]
+
+tree = DecisionTreeClassifier(max_depth=3, random_state=42)
+tree.fit(data[features], data["level"])
+
+line = LinearRegression()
+line.fit(data[features], data["final"])
+
+if "page" not in st.session_state:
+    st.session_state.page = "welcome"
+
 
 def go(page):
-    s.page = page
+    st.session_state.page = page
 
-def header(text):
-    st.markdown(f'<div class="spark">─── ✦ ✦ ───</div><div class="title">{text}</div>',
-                unsafe_allow_html=True)
 
-def box(content):
-    st.markdown(f'<div class="box">{content}</div>', unsafe_allow_html=True)
-
-if s.page == "welcome":
-    header("Welcome to<br>Predict Your Potential")
-    with st.form("name_form"):
-        name = st.text_input("Kindly enter your name")
-        if st.form_submit_button("Continue ✦"):
-            if name.strip():
-                s.name = html.escape(name.strip())
-                go("about")
-                st.rerun()
-            else:
-                st.warning("Please enter your name.")
-
-elif s.page == "about":
-    header("Our Purpose")
-    box(ABOUT)
-    st.button("Continue ✦", on_click=go, args=("details",))
-
-elif s.page == "details":
-    header(f"Hi {s.name}!")
-    box("Let's predict how you are going to perform in the future.")
-    with st.form("details"):
-        previous = st.number_input("📝 Last exam percentage", 0.0, 100.0, 70.0)
-        attendance = st.slider("🏫 Attendance (%)", 0, 100, 80)
-        hours = st.slider("⏰ Study hours per day", 0.0, 12.0, 3.0, 0.5)
-        if st.form_submit_button("Predict Your Potential ✦"):
-            student = pd.DataFrame([[hours, attendance, previous]], columns=features)
-            s.marks = max(0, min(100, line.predict(student)[0]))
-            s.level = tree.predict(student)[0]
-            s.inputs = (previous, attendance, hours)
-            go("result")
+if st.session_state.page == "welcome":
+    st.title("✦ Welcome to Predict Your Potential ✦")
+    name = st.text_input("Kindly enter your name")
+    if st.button("Continue ✦"):
+        if name.strip() == "":
+            st.warning("Please enter your name.")
+        else:
+            st.session_state.name = html.escape(name.strip())
+            go("about")
             st.rerun()
 
-else:
-    previous, attendance, hours = s.inputs
-    header(f"{s.name}'s Result")
-    box(f'Expected marks<div class="pixel">{s.marks:.1f}%</div>Performance: <b>{s.level}</b>')
-    st.progress(int(s.marks))
+elif st.session_state.page == "about":
+    st.title("✦ Our Purpose ✦")
+    st.info(ABOUT)
+    st.button("Continue ✦", on_click=go, args=("details",))
 
-    remarks = {
-        "Good": "Excellent work! Stay consistent.",
-        "Average": "You're on your way. A few changes can take you to Good.",
-        "Low": "Don't lose hope. Small daily steps will help you improve."}
-    box(remarks[s.level])
-    if s.level == "Good":
+elif st.session_state.page == "details":
+    st.title("Hi " + st.session_state.name + "!")
+    st.write("Let's predict how you are going to perform in the future.")
+    previous = st.number_input("📝 Last exam percentage", 0.0, 100.0, 70.0)
+    attendance = st.slider("🏫 Attendance (%)", 0, 100, 80)
+    hours = st.slider("⏰ Study hours per day", 0.0, 12.0, 3.0, 0.5)
+    if st.button("Predict Your Potential ✦"):
+        student = pd.DataFrame([[hours, attendance, previous]], columns=features)
+        marks = line.predict(student)[0]
+        st.session_state.marks = max(0, min(100, marks))
+        st.session_state.level = tree.predict(student)[0]
+        go("result")
+        st.rerun()
+
+else:
+    marks = st.session_state.marks
+    level = st.session_state.level
+
+    messages = {
+        "Low": "This is quite concerning, but you can do it! 😊",
+        "Average": "You're halfway there, you just need more improvement. 💪",
+        "Good": "You are doing great, you just need a little improvement. 🌟"
+    }
+
+    plans = {
+        "Low": [
+            "Identify your weak and strong subjects.",
+            "In your weak subjects, identify all the weak points.",
+            "Start by understanding the basic concepts of each topic.",
+            "Then solve basic and easy questions to boost your confidence.",
+            "Slowly start increasing your level.",
+            "Take a weekly test to find where you need to work.",
+            "Be consistent every day."
+        ],
+        "Average": [
+            "Identify your weak and strong subjects.",
+            "Make sure you know your basic concepts.",
+            "Solve moderate level questions and PYQs to understand the patterns.",
+            "Take weekly tests to identify your mistakes.",
+            "Be consistent."
+        ],
+        "Good": [
+            "Identify your weak and strong subjects, then your weak points.",
+            "Solve as many questions as you can.",
+            "Move on to a more difficult level.",
+            "Practise sample papers as if you are giving an exam.",
+            "Take a weekly test.",
+            "Be consistent every day."
+        ]
+    }
+
+    tips = [
+        "📒 Keep a separate notebook for difficult questions and revise it.",
+        "😴 Sleep well. A fresh mind helps you study effectively.",
+        "🌈 Don't be demotivated. With consistency you will get there."
+    ]
+
+    st.title(st.session_state.name + "'s Result")
+    st.metric("Expected marks", str(round(marks, 1)) + "%")
+    st.progress(int(marks))
+    st.subheader("Performance: " + level)
+    st.info(messages[level])
+    if level == "Good":
         st.balloons()
 
-    header("How to Improve")
-    if attendance < 85:
-        st.info("🏫 Aim for at least 85% attendance and copy any missed notes.")
-    if hours < 4:
-        st.info("⏰ Slowly build up to 4 focused hours, with short breaks.")
-    if previous < 75:
-        st.info("📚 List your weak chapters and revise one each day.")
-    st.info("📝 Solve one sample paper every week and check your mistakes.")
+    st.subheader("How to Improve")
+    for point in plans[level]:
+        st.write("✦ " + point)
+
+    st.subheader("Small Tips")
+    for tip in tips:
+        st.success(tip)
 
     st.button("Try again ✦", on_click=go, args=("details",))
 
