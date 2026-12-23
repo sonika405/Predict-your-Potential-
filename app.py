@@ -1,4 +1,6 @@
+import base64
 import html
+import os
 import streamlit as st
 import pandas as pd
 from sklearn.tree import DecisionTreeClassifier
@@ -10,15 +12,30 @@ ABOUT = ("Predict Your Potential uses your last percentage, attendance "
          "and study hours to estimate your performance and help you improve.")
 
 # Design only (HTML and CSS)
+background = "#c5e1e8"
+if os.path.exists("background.png"):
+    with open("background.png", "rb") as file:
+        code = base64.b64encode(file.read()).decode()
+    background = "url('data:image/png;base64," + code + "') center / cover fixed"
+
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Pixelify+Sans&family=Gloock&display=swap');
-.stApp {background: radial-gradient(circle at 15% 45%,#b9c2ee 0,transparent 40%),
- radial-gradient(circle at 80% 60%,#d9efd9 0,transparent 40%), #c5e1e8; color:#14435c;}
-.stApp p, .stApp li, .stApp label {font-family:'Gloock',serif; color:#14435c;}
-h1 {font-family:'Berkshire Swash',cursive !important; text-align:center; color:#14435c !important;}
-h3 {font-family:'Pixelify Sans',monospace !important; color:#14435c !important;}
-.stApp button {background:#14435c; border:2px solid white; border-radius:30px;}
+.stApp {background: """ + background + """; color:#0b2c40;}
+header[data-testid="stHeader"] {background:transparent;}
+.stApp p, .stApp label {font-family:'Gloock',serif; color:#0b2c40;}
+h1 {font-family:'Berkshire Swash',cursive !important; text-align:center;
+ color:#0b2c40 !important; text-shadow:2px 2px 0 white;}
+h3 {font-family:'Pixelify Sans',monospace !important; color:#0b2c40 !important;
+ text-shadow:1px 1px 0 white;}
+[data-testid="stAlertContainer"], [data-testid="stMetric"] {background:#1f5573;
+ border:2px solid white; border-radius:16px; padding:14px;
+ box-shadow:6px 6px 0 #0b2c40;}
+.stApp [data-testid="stAlertContainer"] p,
+.stApp [data-testid="stMetric"] p,
+.stApp [data-testid="stMetricValue"] div {color:#eef9ff;}
+.stApp button {background:#0b2c40; border:2px solid white; border-radius:30px;
+ box-shadow:4px 4px 0 #4b5fb0;}
 .stApp button p {color:white; font-family:'Pixelify Sans',monospace;}
 </style>
 """, unsafe_allow_html=True)
@@ -69,7 +86,7 @@ elif st.session_state.page == "about":
 
 elif st.session_state.page == "details":
     st.title("Hi " + st.session_state.name + "!")
-    st.write("Let's predict how you are going to perform in the future.")
+    st.info("Let's predict how you are going to perform in the future.")
     previous = st.number_input("📝 Last exam percentage", 0.0, 100.0, 70.0)
     attendance = st.slider("🏫 Attendance (%)", 0, 100, 80)
     hours = st.slider("⏰ Study hours per day", 0.0, 12.0, 3.0, 0.5)
@@ -134,7 +151,7 @@ else:
 
     st.subheader("How to Improve")
     for point in plans[level]:
-        st.write("✦ " + point)
+        st.info("✦ " + point)
 
     st.subheader("Small Tips")
     for tip in tips:
