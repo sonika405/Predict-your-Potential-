@@ -51,6 +51,8 @@ h1 {animation: float 3s ease-in-out infinite;}
 [data-testid="stAlertContainer"], [data-testid="stMetric"]
  {animation: rise 1s ease-out 1;}
 @keyframes rise {from {opacity: 0; translate: 0 40px;} to {opacity: 1; translate: 0 0;}}
+[data-testid="stImage"] {animation: slide 1.5s ease-out 1;}
+@keyframes slide {from {opacity: 0; translate: 0 150px;} to {opacity: 1; translate: 0 0;}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -111,7 +113,12 @@ elif st.session_state.page == "details":
         st.session_state.level = tree.predict(student)[0]
         go("result")
         st.rerun()
-
+elif st.session_state.page == "final":
+    left, middle, right = st.columns([1, 2, 1])
+    with middle:
+        st.image("15d81edbaea33bb3f18d2e0d7e95d30e.jpg")
+    st.title("With hard work and consistency you'll rock this exam 🤩!!")
+    st.button("Start again ✦", on_click=go, args=("welcome",))
 else:
     marks = st.session_state.marks
     level = st.session_state.level
@@ -171,6 +178,6 @@ else:
     for tip in tips:
         st.success(tip)
 
-    st.button("Try again ✦", on_click=go, args=("details",))
+        st.button("Next ✦", on_click=go, args=("final",))
 
 st.caption("A prediction is only an estimate, not a judgement of your ability.")
