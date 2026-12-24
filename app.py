@@ -113,12 +113,14 @@ elif st.session_state.page == "details":
         st.session_state.level = tree.predict(student)[0]
         go("result")
         st.rerun()
+
 elif st.session_state.page == "final":
     left, middle, right = st.columns([1, 2, 1])
     with middle:
         st.image("15d81edbaea33bb3f18d2e0d7e95d30e.jpg")
     st.title("With hard work and consistency you'll rock this exam 🤩!!")
     st.button("Start again ✦", on_click=go, args=("welcome",))
+
 else:
     marks = st.session_state.marks
     level = st.session_state.level
@@ -174,12 +176,10 @@ else:
     for point in plans[level]:
         st.info("✦ " + point)
 
-        st.subheader("Small Tips")
+    st.subheader("Small Tips")
     for tip in tips:
         st.success(tip)
 
     st.button("Next ✦", on_click=go, args=("final",))
-
-st.caption("A prediction is only an estimate, not a judgement of your ability.")
 
 st.caption("A prediction is only an estimate, not a judgement of your ability.")
