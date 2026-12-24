@@ -42,6 +42,12 @@ h3 {font-family:'Pixelify Sans',monospace !important; color:#0b2c40 !important;
  box-shadow:4px 4px 0 #4b5fb0;}
 .stApp button p {color:white; font-family:'Pixelify Sans',monospace;}
 [data-testid="stAlertContainer"] p {font-size:1.2rem;}
+[data-testid="stAlertContainer"], [data-testid="stMetric"], .stApp button, h1
+ {transition: transform 0.3s;}
+[data-testid="stAlertContainer"]:hover, [data-testid="stMetric"]:hover,
+.stApp button:hover, h1:hover {transform: translateY(-8px) scale(1.02);}
+h1 {animation: float 3s ease-in-out infinite;}
+@keyframes float {50% {translate: 0 -8px;}}
 </style>
 """, unsafe_allow_html=True)
 
