@@ -48,6 +48,9 @@ h3 {font-family:'Pixelify Sans',monospace !important; color:#0b2c40 !important;
 .stApp button:hover, h1:hover {transform: translateY(-8px) scale(1.02);}
 h1 {animation: float 3s ease-in-out infinite;}
 @keyframes float {50% {translate: 0 -8px;}}
+[data-testid="stAlertContainer"], [data-testid="stMetric"]
+ {animation: rise 1s ease-out 1;}
+@keyframes rise {from {opacity: 0; translate: 0 40px;} to {opacity: 1; translate: 0 0;}}
 </style>
 """, unsafe_allow_html=True)
 
