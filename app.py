@@ -174,10 +174,12 @@ else:
     for point in plans[level]:
         st.info("✦ " + point)
 
-    st.subheader("Small Tips")
+        st.subheader("Small Tips")
     for tip in tips:
         st.success(tip)
 
-        st.button("Next ✦", on_click=go, args=("final",))
+    st.button("Next ✦", on_click=go, args=("final",))
+
+st.caption("A prediction is only an estimate, not a judgement of your ability.")
 
 st.caption("A prediction is only an estimate, not a judgement of your ability.")
